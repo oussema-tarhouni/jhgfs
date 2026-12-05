@@ -11,7 +11,7 @@ arrow:"M5 12h14M13 6l6 6-6 6",search:"M21 21l-4.3-4.3M11 18a7 7 0 1 0 0-14 7 7 0
 @Component({selector:'ic',standalone:true,template:`<svg class="i" viewBox="0 0 24 24"><path [attr.d]="d"/></svg>`})
 export class Ic{d='';@Input() set n(v:string){this.d=P[v]}}
 export const LOCS=["Agence Monastir (Ribat)","Aéroport Monastir Habib Bourguiba","Sousse","Mahdia","Hammamet","Aéroport Enfidha–Hammamet","Aéroport Tunis-Carthage","Livraison personnalisée"];
-// ⚠ Prix en TND/jour = exemples à remplacer
+// Tarifs en TND par jour
 export const CARS=[
 {n:"Kia Picanto",c:"city",a:true,s:4,b:1,p:75,ok:true},{n:"Renault Clio 5",c:"city",a:false,s:5,b:2,p:85,ok:true},{n:"Peugeot 208",c:"city",a:true,s:5,b:2,p:95,ok:true},
 {n:"Dacia Duster",c:"suv",a:false,s:5,b:4,p:140,ok:true},{n:"Hyundai Tucson",c:"suv",a:true,s:5,b:5,p:190,ok:true},

@@ -108,7 +108,7 @@ export class About{constructor(public i:I18n){}}
 <section class="sec"><div class="w two"><div><div class="fi"><label class="f">{{i.t('nm')}}<input [(ngModel)]="nm"></label><label class="f">{{i.t('tel')}}<input type="tel" [(ngModel)]="tel"></label></div>
 <label class="f">{{i.t('msg')}}<textarea rows="5" [(ngModel)]="msg"></textarea></label><br>
 <a class="btn g" target="_blank" rel="noopener" [href]="wa()"><ic n="chat"/>{{i.t('send')}}</a></div>
-<div><div class="ink"><p><ic n="phone"/> <a href="tel:+21624239634">+216 24 239 634</a></p><br><p><ic n="pin"/> {{i.t('adr')}}: N° 14 Complexe Ribat (Hôtel Ribat), Monastir</p><br><p><ic n="clock"/> {{i.t('hrs')}}</p></div><br>${MAP}</div></div></section>`})
+<div><div class="ink"><p><ic n="phone"/> <a href="tel:+21624239634">+216 24 239 634</a></p><br><p><ic n="pin"/> {{i.t('adr')}}: N° 14 Complexe Ribat (Hôtel Ribat), Monastir</p><br><p><ic n="clock"/> {{i.t('hrs')}}</p><br><p><a target="_blank" rel="noopener" href="https://www.facebook.com/profile.php?id=61565907635517">Facebook</a></p></div><br>${MAP}</div></div></section>`})
 export class Contact{nm=signal('');tel=signal('');msg=signal('');
 wa=computed(()=>"https://wa.me/21624239634?text="+encodeURIComponent(`${this.msg()}\n${this.nm()} ${this.tel()}`));constructor(public i:I18n){}}
 
