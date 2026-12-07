@@ -2,6 +2,7 @@ import React,{createContext,useContext,useEffect,useMemo,useState} from 'react';
 import {CARS} from './data';
 import {wa} from './theme';
 import {load,save} from './storage';
+import {useAuth} from './auth';
 const day=864e5;
 const at10=(offset:number)=>{const d=new Date(Date.now()+offset*day);d.setHours(10,0,0,0);return d};
 
@@ -47,9 +48,13 @@ export type Reservation={id:string;ref:string;car:string;pl:string;dl:string;d1:
   status:'paid'|'pending'|'cancelled';method:'card'|'agency';card?:{brand:string;last4:string};payId?:string;name:string;tel:string;createdAt:number};
 const ResCtx=createContext<any>(null);
 export function ReservationsProvider({children}:{children:React.ReactNode}){
-  const [list,setList]=useState<Reservation[]>([]);const [ready,setReady]=useState(false);
-  useEffect(()=>{load('reservations.v1').then(v=>{if(Array.isArray(v))setList(v);setReady(true)})},[]);
-  useEffect(()=>{if(ready)save('reservations.v1',list)},[list,ready]);
+  const {user}=useAuth();
+  const [list,setList]=useState<Reservation[]>([]);const [owner,setOwner]=useState<string|null>(null);
+  // Chaque compte a ses propres réservations ; on ne sauvegarde qu'une fois celles du bon compte chargées.
+  useEffect(()=>{let live=true;setList([]);setOwner(null);if(!user)return;
+    load('reservations.v1.'+user.id).then(v=>{if(!live)return;setList(Array.isArray(v)?v:[]);setOwner(user.id)});
+    return()=>{live=false}},[user?.id]);
+  useEffect(()=>{if(user&&owner===user.id)save('reservations.v1.'+user.id,list)},[list,owner,user?.id]);
   const v=useMemo(()=>({list,
     add:(r:Omit<Reservation,'id'|'ref'|'createdAt'>)=>{
       const id=Date.now().toString(36);const ref='MK-'+id.slice(-5).toUpperCase()+Math.floor(Math.random()*90+10);

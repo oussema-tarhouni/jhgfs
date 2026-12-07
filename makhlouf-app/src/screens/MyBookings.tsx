@@ -5,13 +5,19 @@ import {useI18n} from '../i18n';
 import {useReservations} from '../store';
 import {Btn,Card,CardBrand,H,Mut,PageHead,Row,Screen,Txt,fmtDate,open} from '../ui';
 import {C,wa} from '../theme';
+import {useAuth} from '../auth';
 
 const ST:any={paid:['stp','#dcfce7','#166534'],pending:['stw','#fef3c7','#92400e'],cancelled:['stc','#fee2e2','#991b1b']};
 export default function MyBookings({navigation}:any){
-  const {t,lang}=useI18n();const R=useReservations();
+  const {t,lang}=useI18n();const R=useReservations();const {user,signOut}=useAuth();
   const ask=(id:string)=>Alert.alert(t('cnlq'),'',[{text:t('no2'),style:'cancel'},{text:t('yes'),style:'destructive',onPress:()=>R.cancel(id)}]);
+  if(!user)return <Screen><PageHead title={t('mybk')}/>
+    <View style={{alignItems:'center',padding:40,gap:14}}><Ionicons name="lock-closed-outline" size={56} color="#d4d4d8"/><Mut style={{textAlign:'center'}}>{t('a_mbl')}</Mut>
+      <Btn label={t('a_li')} icon="log-in" onPress={()=>navigation.navigate('Auth')}/></View></Screen>;
   return <Screen><FlatList data={R.list} keyExtractor={(r:any)=>r.id} contentContainerStyle={{paddingBottom:30}}
-    ListHeaderComponent={<PageHead title={t('mybk')}/>}
+    ListHeaderComponent={<View><PageHead title={t('mybk')}/>
+      <Row style={{justifyContent:'space-between',padding:16,gap:10}}><Mut style={{flex:1}} numberOfLines={1}>{user.email}</Mut>
+        <Btn v="white" icon="log-out" label={t('a_lo')} style={{paddingVertical:7,paddingHorizontal:14}} onPress={signOut}/></Row></View>}
     ItemSeparatorComponent={()=><View style={{height:12}}/>}
     ListEmptyComponent={<View style={{alignItems:'center',padding:40,gap:14}}><Ionicons name="receipt-outline" size={56} color="#d4d4d8"/><Mut>{t('mbe')}</Mut>
       <Btn label={t('n1')} icon="car-sport" onPress={()=>navigation.navigate('Fleet')}/></View>}

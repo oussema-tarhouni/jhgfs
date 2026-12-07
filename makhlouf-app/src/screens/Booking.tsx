@@ -1,14 +1,16 @@
-import React from 'react';
+import React,{useEffect} from 'react';
 import {ScrollView,View} from 'react-native';
 import {CARS,LOCS} from '../data';
 import {useI18n} from '../i18n';
 import {useBook} from '../store';
 import {Btn,Check,DateField,Field,Label,PageHead,Row,Select,Total,open} from '../ui';
 import {PHONE} from '../theme';
+import {useAuth} from '../auth';
 import {Alert} from 'react-native';
 
 export default function Booking({navigation}:any){
-  const {t}=useI18n();const b=useBook();
+  const {t}=useI18n();const b=useBook();const {user}=useAuth();
+  useEffect(()=>{if(user){if(!b.nm)b.setNm(user.name);if(!b.tel&&user.tel)b.setTel(user.tel)}},[user?.id]);
   return <ScrollView style={{backgroundColor:'#fff'}} keyboardShouldPersistTaps="handled" contentContainerStyle={{paddingBottom:30}}>
     <PageHead title={t('n4')}/>
     <View style={{padding:16}}>
@@ -29,8 +31,9 @@ export default function Booking({navigation}:any){
           if(!car?.ok)return Alert.alert(t('e_car'));
           if(!b.nm.trim())return Alert.alert(t('e_name'));
           if(b.tel.replace(/\D/g,'').length<8)return Alert.alert(t('e_tel'));
+          if(!user)return navigation.navigate('Auth',{redirect:'Checkout'});
           navigation.navigate('Checkout')}}/>
-        <Btn v="green" icon="logo-whatsapp" label={t('wa')} onPress={()=>open(b.link)}/>
+        <Btn v="green" icon="logo-whatsapp" label={t('wa')} onPress={()=>user?open(b.link):navigation.navigate('Auth')}/>
         <Btn v="white" icon="call" label={t('call')} onPress={()=>open('tel:'+PHONE)}/></View>
     </View></ScrollView>;
 }

@@ -1,4 +1,4 @@
-import React,{useState} from 'react';
+import React,{useEffect,useState} from 'react';
 import {ScrollView,View,Text,KeyboardAvoidingView,Platform,Pressable,ActivityIndicator} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {useI18n} from '../i18n';
@@ -6,9 +6,11 @@ import {useBook,useReservations} from '../store';
 import {Btn,Card,CardBrand,Field,H,Label,Mut,Row,Txt,fmtDate} from '../ui';
 import {brandOf,DEMO_MODE,fmtCard,fmtExp,payByCard,validCard,validCvc,validExp} from '../payments';
 import {C} from '../theme';
+import {useAuth} from '../auth';
 
 export default function Checkout({navigation}:any){
-  const {t,lang}=useI18n();const b=useBook();const R=useReservations();
+  const {t,lang}=useI18n();const b=useBook();const R=useReservations();const {user}=useAuth();
+  useEffect(()=>{if(!user)navigation.replace('Auth',{redirect:'Checkout'})},[user]);
   const [method,setMethod]=useState<'card'|'agency'>('card');
   const [num,setNum]=useState('');const [exp,setExp]=useState('');const [cvc,setCvc]=useState('');const [holder,setHolder]=useState(b.nm);
   const [err,setErr]=useState<any>({});const [busy,setBusy]=useState(false);
@@ -33,6 +35,7 @@ export default function Checkout({navigation}:any){
       <View style={{flex:1}}><Txt style={{fontFamily:'Poppins_600SemiBold'}}>{title}</Txt><Mut style={{fontSize:13}}>{sub}</Mut></View><Ionicons name={ic} size={22} color={C.mut}/></Row></Pressable>;
   const E=({k}:any)=>err[k]?<Text style={{color:'#dc2626',fontSize:12,marginTop:4,fontFamily:'Inter_400Regular'}}>{err[k]}</Text>:null;
 
+  if(!user)return null;
   return <KeyboardAvoidingView style={{flex:1,backgroundColor:'#fff'}} behavior={Platform.OS==='ios'?'padding':undefined}>
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{padding:16,paddingBottom:40}}>
       <Card style={{backgroundColor:C.soft,borderWidth:0}}>
